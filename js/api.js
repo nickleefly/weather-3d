@@ -88,7 +88,7 @@ const ARCHIVE_BASE = API_KEY
 export async function searchCities(query) {
     if (query.length < 2) return [];
     const apiKeyParam = API_KEY ? `&apikey=${API_KEY}` : '';
-    const url = `${GEOCODING_BASE}/v1/search?name=${encodeURIComponent(query)}&count=8&language=zh${apiKeyParam}`;
+    const url = `${GEOCODING_BASE}/v1/search?name=${encodeURIComponent(query)}&count=8${apiKeyParam}`;
     try {
         const response = await fetch(url);
         const data = await response.json();
