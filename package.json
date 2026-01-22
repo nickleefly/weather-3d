@@ -1,0 +1,19 @@
+{
+  "name": "weather-3d",
+  "version": "1.0.0",
+  "description": "Interactive 3D climate comparison visualization using Three.js and Open-Meteo API",
+  "main": "index.html",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "weather",
+    "climate",
+    "3d",
+    "visualization",
+    "threejs"
+  ],
+  "author": "",
+  "license": "MIT"
+}

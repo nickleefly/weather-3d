@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="使用交互式3D可视化比较城市之间的月平均气温、降雨量和日照时数。探索全年的最高温、最低温、平均温度、降水量或日照时长。">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☀️</text></svg>">
+    <title>城市天气探索 - 3D气候对比</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>城市天气探索</h1>
+            <p class="subtitle">月度天气模式3D对比</p>
+            <button class="share-btn" id="shareBtn">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" />
+                </svg>
+                <span id="shareBtnText">分享</span>
+            </button>
+        </header>
+
+        <div class="main-layout">
+            <div class="left-panel">
+                <div class="toggle-row">
+                    <div class="theme-toggle">
+                        <span>深色模式</span>
+                        <div class="toggle-switch" id="themeToggle"></div>
+                    </div>
+                    <div class="theme-toggle">
+                        <span id="unitLabel">°C</span>
+                        <div class="toggle-switch" id="unitToggle"></div>
+                    </div>
+                </div>
+
+                <div class="chart-type-selector">
+                    <label>数据类型</label>
+                    <div class="toggle-group" id="dataTypeToggle">
+                        <button class="toggle-btn active" data-value="temperature">气温</button>
+                        <button class="toggle-btn" data-value="rainfall">降雨量</button>
+                        <button class="toggle-btn" data-value="sunlight">日照</button>
+                    </div>
+                </div>
+
+                <div class="chart-type-selector" id="tempTypeSelector">
+                    <label>气温类型</label>
+                    <div class="toggle-group" id="tempTypeToggle">
+                        <button class="toggle-btn active" data-value="actual">实际温度</button>
+                        <button class="toggle-btn" data-value="feels">体感温度</button>
+                    </div>
+                    <div class="toggle-group" id="tempMetricToggle">
+                        <button class="toggle-btn active" data-value="high">最高温</button>
+                        <button class="toggle-btn" data-value="avg">平均温</button>
+                        <button class="toggle-btn" data-value="low">最低温</button>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="city-selector">
+                        <label><span class="color-indicator" style="background: #e67e22;"></span>城市 1</label>
+                        <div class="search-container">
+                            <input type="text" class="city-input" id="search1" placeholder="搜索城市..." autocomplete="off">
+                            <div class="autocomplete-dropdown" id="dropdown1"></div>
+                        </div>
+                        <div class="decade-selector">
+                            <label>年代</label>
+                            <select class="decade-select" id="decade1"></select>
+                        </div>
+                        <div id="selected1"></div>
+                        <div id="loading1"></div>
+                        <div id="error1"></div>
+                    </div>
+                    <div class="city-selector">
+                        <label><span class="color-indicator" style="background: #27ae60;"></span>城市 2</label>
+                        <div class="search-container">
+                            <input type="text" class="city-input" id="search2" placeholder="搜索城市..." autocomplete="off">
+                            <div class="autocomplete-dropdown" id="dropdown2"></div>
+                        </div>
+                        <div class="decade-selector">
+                            <label>年代</label>
+                            <select class="decade-select" id="decade2"></select>
+                        </div>
+                        <div id="selected2"></div>
+                        <div id="loading2"></div>
+                        <div id="error2"></div>
+                    </div>
+                    <div class="city-selector">
+                        <label><span class="color-indicator" style="background: #9b59b6;"></span>城市 3</label>
+                        <div class="search-container">
+                            <input type="text" class="city-input" id="search3" placeholder="搜索城市..." autocomplete="off">
+                            <div class="autocomplete-dropdown" id="dropdown3"></div>
+                        </div>
+                        <div class="decade-selector">
+                            <label>年代</label>
+                            <select class="decade-select" id="decade3"></select>
+                        </div>
+                        <div id="selected3"></div>
+                        <div id="loading3"></div>
+                        <div id="error3"></div>
+                    </div>
+                </div>
+
+                <p class="instructions">拖动旋转3D图表</p>
+            </div>
+
+            <div class="right-panel">
+                <div class="chart-container">
+                    <div class="chart-card active" id="highCard">
+                        <div class="chart-wrapper" id="highChartWrapper">
+                            <div class="no-data-message" id="noDataHigh">请选择城市进行对比</div>
+                        </div>
+                    </div>
+                    <div class="chart-card" id="avgCard">
+                        <div class="chart-wrapper" id="avgChartWrapper">
+                            <div class="no-data-message" id="noDataAvg">请选择城市进行对比</div>
+                        </div>
+                    </div>
+                    <div class="chart-card" id="lowCard">
+                        <div class="chart-wrapper" id="lowChartWrapper">
+                            <div class="no-data-message" id="noDataLow">请选择城市进行对比</div>
+                        </div>
+                    </div>
+                    <div class="chart-card" id="feelsHighCard">
+                        <div class="chart-wrapper" id="feelsHighChartWrapper">
+                            <div class="no-data-message" id="noDataFeelsHigh">请选择城市进行对比</div>
+                        </div>
+                    </div>
+                    <div class="chart-card" id="feelsAvgCard">
+                        <div class="chart-wrapper" id="feelsAvgChartWrapper">
+                            <div class="no-data-message" id="noDataFeelsAvg">请选择城市进行对比</div>
+                        </div>
+                    </div>
+                    <div class="chart-card" id="feelsLowCard">
+                        <div class="chart-wrapper" id="feelsLowChartWrapper">
+                            <div class="no-data-message" id="noDataFeelsLow">请选择城市进行对比</div>
+                        </div>
+                    </div>
+                    <div class="chart-card" id="rainfallCard">
+                        <div class="chart-wrapper" id="rainfallChartWrapper">
+                            <div class="no-data-message" id="noDataRainfall">请选择城市进行对比</div>
+                        </div>
+                    </div>
+                    <div class="chart-card" id="sunlightCard">
+                        <div class="chart-wrapper" id="sunlightChartWrapper">
+                            <div class="no-data-message" id="noDataSunlight">请选择城市进行对比</div>
+                        </div>
+                    </div>
+                    <div class="legend-container">
+                        <div class="legend-item" id="legend1">
+                            <div class="legend-color" style="background: #e67e22;"></div>
+                            <span class="legend-text" id="legendText1">城市 1</span>
+                        </div>
+                        <div class="legend-item" id="legend2">
+                            <div class="legend-color" style="background: #27ae60;"></div>
+                            <span class="legend-text" id="legendText2">城市 2</span>
+                        </div>
+                        <div class="legend-item" id="legend3">
+                            <div class="legend-color" style="background: #9b59b6;"></div>
+                            <span class="legend-text" id="legendText3">城市 3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>数据来源：<a href="https://open-meteo.com/" target="_blank">Open-Meteo API</a> | 高度表示 <span
+                    id="footerUnit">°C</span></p>
+        </footer>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>
